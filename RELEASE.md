@@ -49,19 +49,17 @@ The `release-v*` pattern in the workflow automatically recognizes new LTS branch
 3. Merge the release PR - this triggers:
    - Tag creation (e.g., `v6.4.3`)
    - GitHub Release with artifacts
-   - Maven Central deployment
 
 ### Deployment Matrix
 
-| Branch | Version Type | Maven Central | GitHub Packages | GitHub Release |
-|--------|--------------|---------------|-----------------|----------------|
-| `main` | SNAPSHOT | - | ✓ | - |
-| `main` | Release | ✓ | - | ✓ |
-| `release-v*` | SNAPSHOT | - | - | - |
-| `release-v*` | Release | ✓ | - | ✓ |
+| Branch | Version Type | Maven repository | GitHub Release |
+|--------|--------------|------------------|----------------|
+| `main` | SNAPSHOT | - | - |
+| `main` | Release | - | ✓ |
+| `release-v*` | SNAPSHOT | - | - |
+| `release-v*` | Release | - | ✓ |
 
 ### Notes
 
-- SNAPSHOT versions from LTS branches are NOT deployed to GitHub Packages
-- Only release versions from LTS branches are deployed to Maven Central
+- The hook samples are examples, not a library. Releases publish their JARs only on the GitHub Release; nothing is deployed to a Maven repository
 - Each LTS branch operates independently with its own release PR
