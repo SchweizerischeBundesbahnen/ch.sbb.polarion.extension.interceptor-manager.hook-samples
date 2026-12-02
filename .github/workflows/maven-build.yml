@@ -109,4 +109,6 @@ jobs:
           name: maven-artifacts
       - name: 📦 Upload assets to GitHub Release
         run: |-
-          find . -path "*/target/*-${PROJECT_VERSION}.jar" -exec gh release upload "v${PROJECT_VERSION}" {} --clobber \;
+          mapfile -t jars < <(find . -path "*/target/*-${PROJECT_VERSION}.jar")
+          [ "${#jars[@]}" -gt 0 ] || { echo "::error::No JARs found for ${PROJECT_VERSION}"; exit 1; }
+          gh release upload "v${PROJECT_VERSION}" --clobber "${jars[@]}"
