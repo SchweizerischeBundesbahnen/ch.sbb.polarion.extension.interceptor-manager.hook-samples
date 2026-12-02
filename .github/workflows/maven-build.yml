@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read
     outputs:
       project_version: ${{ steps.project_metadata.outputs.version }}
       is_release: ${{ steps.project_metadata.outputs.is_release }}
@@ -26,7 +25,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0  # Sonar needs full history
           persist-credentials: false
@@ -39,7 +38,7 @@ jobs:
       - name: 📝 Extract project metadata
         id: project_metadata
         run: |
-          VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+          VERSION=$(mvn --batch-mode -s "${SETTINGS_XML}" help:evaluate -Dexpression=project.version -q -DforceStdout)
           # Check if it is a release
           if [[ ! "${VERSION}" =~ -SNAPSHOT$ ]]; then
             IS_RELEASE=true
@@ -86,44 +85,28 @@ jobs:
             **/target/*.pom
           retention-days: 1
           if-no-files-found: error
-  deploy-github-packages:
+  # Attach the built hook sample JARs to the GitHub Release page.
+  # The samples are not published to a Maven repository.
+  upload-release-assets:
     needs: build
-    if: ${{ needs.build.outputs.is_release == 'true' && github.ref == 'refs/heads/main' }}
+    if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: write
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      GITHUB_REPO_NAME: ${{ github.repository }}
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
       - name: 📥 Download build artifacts
-        # The artifacts are generated in the 'build' step
+        # The artifacts are generated in the 'build' job, each under <module>/target/
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: maven-artifacts
-          path: .
-      - name: 🧱 Set up JDK and Maven
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
-        with:
-          distribution: ${{ env.JAVA_DISTRIBUTION }}
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
-      - name: 📦 Deploy to GitHub Packages
-        run: |
-          mvn --batch-mode -s "${SETTINGS_XML}" deploy \
-            -Dmaven.test.skip=true \
-            -Dmaven.javadoc.skip=true \
-            -Dmaven.source.skip=true \
-            -P deploy-github-packages
       - name: 📦 Upload assets to GitHub Release
         run: |-
-          gh release upload "v${PROJECT_VERSION}" "hook-samples/**/target/*-${PROJECT_VERSION}.jar" --clobber
-          gh release upload "v${PROJECT_VERSION}" "hook-samples-guice/**/target/*-${PROJECT_VERSION}.jar" --clobber
-          gh release upload "v${PROJECT_VERSION}" "hook-samples-osgi/**/target/*-${PROJECT_VERSION}.jar" --clobber
+          find . -path "*/target/*-${PROJECT_VERSION}.jar" -exec gh release upload "v${PROJECT_VERSION}" {} --clobber \;
