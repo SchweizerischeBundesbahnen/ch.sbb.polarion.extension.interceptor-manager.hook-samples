@@ -1,5 +1,21 @@
 # Changelog
 
+## [6.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/compare/v5.1.2...v6.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* the samples require Polarion 2612 and interceptor-manager 8.0.0 or later.
+
+### Features
+
+* build against Polarion 2612 ([#153](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/issues/153)) ([ce13968](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/commit/ce13968437962d039bc472a85b85e9d98a3e6e09)), closes [#152](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/issues/152)
+
+
+### Bug Fixes
+
+* keep foreign hook jars on local install ([#156](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/issues/156)) ([e4ebadc](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/commit/e4ebadc18f97d05538f64feef299fa1c70680eba)), closes [#154](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/issues/154)
+
 ## [5.1.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.interceptor-manager.hook-samples/compare/v5.1.1...v5.1.2) (2026-12-03)
 
 
