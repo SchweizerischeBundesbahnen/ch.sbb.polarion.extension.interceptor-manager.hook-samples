@@ -233,18 +233,19 @@
             <version>${jackson.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Mocking a Polarion model interface pulls in the subterra base model it extends. -->
+        <!-- Mocking a Polarion model interface pulls in the subterra base model it extends.
+             Provided, not test: Renovate skips provided Polarion artifacts, which no public registry has. -->
         <dependency>
             <groupId>com.polarion.subterra.base</groupId>
             <artifactId>subterra-base-data</artifactId>
             <version>${polarion.version}</version>
-            <scope>test</scope>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.polarion.subterra.base</groupId>
             <artifactId>subterra-base-core</artifactId>
             <version>${polarion.version}</version>
-            <scope>test</scope>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 
